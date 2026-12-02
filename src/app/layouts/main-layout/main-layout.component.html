@@ -1,0 +1,82 @@
+<div class="app-layout">
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="sidebar-header">
+      <mat-icon>account_balance</mat-icon>
+      <div>
+        <h2>Nómina CO</h2>
+        <small>Sistema de Gestión</small>
+      </div>
+    </div>
+
+    <div class="sidebar-nav">
+      <!-- Principal -->
+      <div class="nav-section">Principal</div>
+      @for (item of mainNav; track item.route) {
+        <a class="nav-item" [routerLink]="item.route" routerLinkActive="active">
+          <mat-icon>{{ item.icon }}</mat-icon>
+          <span>{{ item.label }}</span>
+        </a>
+      }
+
+      <!-- Gestión -->
+      <div class="nav-section">Gestión</div>
+      @for (item of gestionNav; track item.route) {
+        <a class="nav-item" [routerLink]="item.route" routerLinkActive="active">
+          <mat-icon>{{ item.icon }}</mat-icon>
+          <span>{{ item.label }}</span>
+        </a>
+      }
+
+      <!-- Admin (solo visible para ADMIN) -->
+      @if (auth.isAdmin()) {
+        <div class="nav-section">Administración</div>
+        @for (item of adminNav; track item.route) {
+          <a class="nav-item" [routerLink]="item.route" routerLinkActive="active">
+            <mat-icon>{{ item.icon }}</mat-icon>
+            <span>{{ item.label }}</span>
+          </a>
+        }
+      }
+
+      <!-- Herramientas -->
+      <div class="nav-section">Herramientas</div>
+      @for (item of toolsNav; track item.route) {
+        <a class="nav-item" [routerLink]="item.route" routerLinkActive="active">
+          <mat-icon>{{ item.icon }}</mat-icon>
+          <span>{{ item.label }}</span>
+        </a>
+      }
+      <a class="nav-item" (click)="openSwagger()">
+        <mat-icon>description</mat-icon>
+        <span>Swagger UI</span>
+      </a>
+    </div>
+
+    <!-- Footer -->
+    <div class="sidebar-footer">
+      <div class="avatar">{{ auth.currentUser()?.username?.[0]?.toUpperCase() }}</div>
+      <div class="user-info">
+        <div class="name">{{ auth.currentUser()?.username }}</div>
+        <div class="role">{{ auth.userRole() }}</div>
+      </div>
+      <button class="logout-btn" matTooltip="Cerrar sesión" (click)="logout()">
+        <mat-icon>logout</mat-icon>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content">
+    <div class="topbar">
+      <h1 class="page-title"><!-- Filled by child route --></h1>
+      <div class="auth-badge">
+        <mat-icon>verified_user</mat-icon>
+        <span>{{ auth.authMethod() }}</span>
+      </div>
+    </div>
+    <div class="content-area">
+      <router-outlet />
+    </div>
+  </div>
+</div>

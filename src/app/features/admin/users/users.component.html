@@ -1,0 +1,35 @@
+@if (loading()) {
+  <div class="loading-container"><mat-spinner diameter="32"></mat-spinner> Cargando usuarios...</div>
+} @else {
+  <div class="card">
+    <div class="card-header">
+      <h2>Usuarios del Sistema</h2>
+      <button class="btn btn-primary btn-sm" (click)="openRegister()">
+        <mat-icon>person_add</mat-icon> Registrar
+      </button>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;">
+      @for (u of defaultUsers; track u.username) {
+        <div class="user-card">
+          <div class="user-header">
+            <div class="user-avatar">{{ u.username[0].toUpperCase() }}</div>
+            <div>
+              <div class="user-name">{{ u.username }}</div>
+              <div class="user-role">{{ u.roleCode }}</div>
+            </div>
+          </div>
+          <div class="auth-label">Métodos permitidos:</div>
+          <div class="auth-chips">
+            @for (a of getAuthTypes(u.roleCode); track a) {
+              <span class="auth-chip" [ngClass]="a.toLowerCase()">{{ a }}</span>
+            }
+            @if (!getAuthTypes(u.roleCode).length) {
+              <span class="text-secondary text-xs">N/A</span>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+}

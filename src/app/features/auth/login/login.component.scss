@@ -1,0 +1,568 @@
+// ═══════════════════════════════════════════════════════
+// LOGIN — Diseño Split-Screen Moderno
+// ═══════════════════════════════════════════════════════
+
+$primary: #1a237e;
+$primary-light: #3949ab;
+$primary-dark: #0d1642;
+$accent: #00bfa5;
+$accent-light: #64ffda;
+$surface: #ffffff;
+$surface-alt: #f5f7fa;
+$text: #1e293b;
+$text-secondary: #64748b;
+$border: #e2e8f0;
+$error: #ef4444;
+$error-bg: #fef2f2;
+$radius: 12px;
+$radius-sm: 8px;
+
+.login-page {
+  display: flex;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: $surface;
+}
+
+// ── Panel Izquierdo: Branding ──
+.brand-panel {
+  display: none;
+  position: relative;
+  width: 45%;
+  background: linear-gradient(135deg, $primary-dark 0%, $primary 50%, $primary-light 100%);
+  overflow: hidden;
+
+  @media (min-width: 960px) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+.brand-content {
+  position: relative;
+  z-index: 2;
+  padding: 3rem;
+  max-width: 480px;
+  color: white;
+}
+
+.brand-logo {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 1.5rem;
+
+  .logo-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    background: rgba(white, 0.15);
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    mat-icon {
+      font-size: 28px;
+      width: 28px;
+      height: 28px;
+      color: $accent-light;
+    }
+  }
+
+  h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin: 0;
+  }
+}
+
+.brand-tagline {
+  font-size: 1.15rem;
+  line-height: 1.6;
+  color: rgba(white, 0.85);
+  margin-bottom: 2.5rem;
+}
+
+.brand-features {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.feature-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: rgba(white, 0.9);
+  font-size: 0.95rem;
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+    color: $accent-light;
+    flex-shrink: 0;
+  }
+}
+
+.brand-footer {
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(white, 0.15);
+
+  p {
+    color: rgba(white, 0.5);
+    font-size: 0.8rem;
+    margin: 0;
+  }
+}
+
+// Decorative circles
+.deco-circle {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(white, 0.08);
+  z-index: 1;
+}
+
+.deco-1 {
+  width: 400px;
+  height: 400px;
+  top: -100px;
+  right: -100px;
+  background: radial-gradient(circle, rgba($accent, 0.1) 0%, transparent 70%);
+}
+
+.deco-2 {
+  width: 250px;
+  height: 250px;
+  bottom: -50px;
+  left: -80px;
+  background: radial-gradient(circle, rgba(white, 0.05) 0%, transparent 70%);
+}
+
+.deco-3 {
+  width: 150px;
+  height: 150px;
+  top: 40%;
+  right: -40px;
+  background: radial-gradient(circle, rgba($accent-light, 0.08) 0%, transparent 70%);
+}
+
+// ── Panel Derecho: Formulario ──
+.form-panel {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.5rem;
+  background: $surface;
+
+  @media (min-width: 960px) {
+    padding: 3rem;
+  }
+}
+
+.form-wrapper {
+  width: 100%;
+  max-width: 440px;
+}
+
+.form-header {
+  margin-bottom: 2rem;
+
+  h2 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: $text;
+    margin: 0 0 8px;
+    letter-spacing: -0.3px;
+  }
+
+  p {
+    color: $text-secondary;
+    font-size: 0.95rem;
+    margin: 0;
+  }
+}
+
+.mobile-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 1.5rem;
+
+  mat-icon {
+    font-size: 28px;
+    width: 28px;
+    height: 28px;
+    color: $primary;
+  }
+
+  span {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: $primary;
+    letter-spacing: -0.3px;
+  }
+
+  @media (min-width: 960px) {
+    display: none;
+  }
+}
+
+// ── Form ──
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: $text;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+
+    mat-icon {
+      font-size: 16px;
+      width: 16px;
+      height: 16px;
+      color: $text-secondary;
+    }
+  }
+
+  input {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid $border;
+    border-radius: $radius-sm;
+    font-size: 0.95rem;
+    color: $text;
+    background: $surface;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+    box-sizing: border-box;
+
+    &::placeholder {
+      color: #94a3b8;
+    }
+
+    &:focus {
+      border-color: $primary;
+      box-shadow: 0 0 0 3px rgba($primary, 0.1);
+    }
+  }
+}
+
+.password-wrapper {
+  position: relative;
+
+  input {
+    padding-right: 48px;
+  }
+
+  .toggle-password {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 6px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: $text-secondary;
+    transition: color 0.2s, background 0.2s;
+
+    &:hover {
+      color: $primary;
+      background: rgba($primary, 0.06);
+    }
+
+    mat-icon {
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
+    }
+  }
+}
+
+// ── Auth Method Chips ──
+.auth-methods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.auth-chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px 14px;
+  border: 2px solid $border;
+  border-radius: $radius-sm;
+  background: $surface;
+  color: $text-secondary;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+
+  mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+  }
+
+  &:hover {
+    border-color: $primary-light;
+    color: $primary;
+    background: rgba($primary, 0.03);
+  }
+
+  &.active {
+    border-color: $primary;
+    background: rgba($primary, 0.06);
+    color: $primary;
+  }
+}
+
+.auth-info-banner {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 14px; border-radius: $radius-sm;
+  font-size: 0.85rem; font-weight: 600;
+
+  &.oauth2 {
+    background: #e3f2fd; color: #1565c0; border: 1px solid #90caf9;
+  }
+  &.apikey {
+    background: #fff3e0; color: #e65100; border: 1px solid #ffcc80;
+  }
+  mat-icon { font-size: 20px; width: 20px; height: 20px; }
+}
+
+.auth-hint {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 0.78rem; color: $text-secondary;
+  mat-icon { font-size: 16px; width: 16px; height: 16px; color: #90a4ae; }
+}
+
+// ── Error ──
+.error-alert {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: $error-bg;
+  border: 1px solid rgba($error, 0.2);
+  border-radius: $radius-sm;
+  color: $error;
+  font-size: 0.9rem;
+  animation: shakeX 0.4s;
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+}
+
+@keyframes shakeX {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+// ── Login Button ──
+.btn-login {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: $radius-sm;
+  background: linear-gradient(135deg, $primary 0%, $primary-light 100%);
+  color: white;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s;
+  box-shadow: 0 4px 14px rgba($primary, 0.3);
+  margin-top: 0.5rem;
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+
+  &:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba($primary, 0.4);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(0);
+  }
+
+  &:disabled {
+    opacity: 0.75;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  ::ng-deep .mat-mdc-progress-spinner circle {
+    stroke: white !important;
+  }
+}
+
+// ── Test Users Section ──
+.test-section {
+  margin-top: 2rem;
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 1rem;
+
+  &::before,
+  &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: $border;
+  }
+
+  span {
+    font-size: 0.8rem;
+    color: $text-secondary;
+    white-space: nowrap;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+  }
+}
+
+.test-users-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.test-user-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 2px solid $border;
+  border-radius: $radius-sm;
+  background: $surface;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: left;
+
+  &:hover {
+    border-color: $primary-light;
+    background: rgba($primary, 0.02);
+    transform: translateY(-1px);
+  }
+
+  &.selected {
+    border-color: $accent;
+    background: rgba($accent, 0.04);
+
+    .user-avatar {
+      background: $accent;
+    }
+  }
+}
+
+.user-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: $primary-light;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+  transition: background 0.2s;
+}
+
+// Role-specific avatar colors
+.test-user-card:nth-child(1) .user-avatar { background: #7c3aed; }
+.test-user-card:nth-child(2) .user-avatar { background: #2563eb; }
+.test-user-card:nth-child(3) .user-avatar { background: #059669; }
+.test-user-card:nth-child(4) .user-avatar { background: #d97706; }
+
+.test-user-card.selected:nth-child(1) .user-avatar { background: #6d28d9; }
+.test-user-card.selected:nth-child(2) .user-avatar { background: #1d4ed8; }
+.test-user-card.selected:nth-child(3) .user-avatar { background: #047857; }
+.test-user-card.selected:nth-child(4) .user-avatar { background: #b45309; }
+
+.user-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  strong {
+    font-size: 0.85rem;
+    color: $text;
+    line-height: 1.2;
+  }
+}
+
+.role-badge {
+  font-size: 0.7rem;
+  color: $text-secondary;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+
+// ── Responsive ──
+@media (max-width: 480px) {
+  .form-panel {
+    padding: 1.5rem 1rem;
+  }
+
+  .form-header h2 {
+    font-size: 1.5rem;
+  }
+
+  .auth-methods {
+    gap: 6px;
+    .auth-chip { font-size: 0.75rem; padding: 6px 10px; }
+  }
+
+  .test-users-grid {
+    grid-template-columns: 1fr;
+  }
+}

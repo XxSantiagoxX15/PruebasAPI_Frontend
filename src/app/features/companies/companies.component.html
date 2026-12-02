@@ -1,0 +1,41 @@
+@if (loading()) {
+  <div class="loading-container"><mat-spinner diameter="32"></mat-spinner> Cargando empresas...</div>
+} @else {
+  <div class="card">
+    <div class="card-header">
+      <h2>Empresas Registradas</h2>
+      <button class="btn btn-primary btn-sm" (click)="openDialog()">
+        <mat-icon>add</mat-icon> Nueva Empresa
+      </button>
+    </div>
+
+    @if (companies().length) {
+      <table class="data-table">
+        <thead>
+          <tr><th>NIT</th><th>Nombre</th><th>Dirección</th><th>Teléfono</th><th>Acciones</th></tr>
+        </thead>
+        <tbody>
+          @for (c of companies(); track c.id) {
+            <tr>
+              <td><strong>{{ c.nit }}</strong></td>
+              <td>{{ c.name }}</td>
+              <td>{{ c.address || '-' }}</td>
+              <td>{{ c.phone || '-' }}</td>
+              <td>
+                <button class="btn btn-outline btn-sm" (click)="openDialog(c)">
+                  <mat-icon>edit</mat-icon>
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <div class="empty-state">
+        <mat-icon>business</mat-icon>
+        <h3>No hay empresas</h3>
+        <p>Cree una nueva empresa para comenzar</p>
+      </div>
+    }
+  </div>
+}

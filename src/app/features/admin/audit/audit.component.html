@@ -1,0 +1,82 @@
+<div class="page-header">
+  <div>
+    <h1>Auditoría del Sistema</h1>
+    <p class="subtitle">Registro de actividad y eventos del sistema</p>
+  </div>
+  <div class="header-actions">
+    <span class="badge">{{ totalElements() }} registros</span>
+  </div>
+</div>
+
+<div class="filter-bar">
+  <div class="search-box">
+    <mat-icon>search</mat-icon>
+    <input type="text" placeholder="Buscar por usuario, endpoint o acción..."
+           [ngModel]="searchTerm()" (ngModelChange)="searchTerm.set($event)">
+  </div>
+</div>
+
+@if (loading()) {
+  <div class="loading-center">
+    <mat-spinner diameter="40"></mat-spinner>
+  </div>
+} @else {
+  <div class="audit-table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Fecha/Hora</th>
+          <th>Usuario</th>
+          <th>Método</th>
+          <th>Endpoint</th>
+          <th>Status</th>
+          <th>IP</th>
+          <th>Acción</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (log of filteredLogs(); track log.id) {
+          <tr>
+            <td class="cell-date">{{ log.timestamp | date:'dd/MM/yy HH:mm:ss' }}</td>
+            <td>
+              <span class="user-badge">
+                <mat-icon class="small-icon">person</mat-icon>
+                {{ log.username || 'Anónimo' }}
+              </span>
+            </td>
+            <td>
+              <span class="method-badge" [ngClass]="getMethodClass(log.httpMethod)">
+                {{ log.httpMethod }}
+              </span>
+            </td>
+            <td class="cell-endpoint">{{ log.endpoint }}</td>
+            <td>
+              <span class="status-badge" [ngClass]="getStatusClass(log.statusCode)">
+                {{ log.statusCode }}
+              </span>
+            </td>
+            <td class="cell-ip">{{ log.ipAddress || '—' }}</td>
+            <td>{{ log.action || '—' }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="7" class="empty-row">
+              <mat-icon>info</mat-icon>
+              No se encontraron registros de auditoría
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pagination">
+    <button class="btn-page" (click)="prevPage()" [disabled]="page() === 0">
+      <mat-icon>chevron_left</mat-icon> Anterior
+    </button>
+    <span class="page-info">Página {{ page() + 1 }} de {{ totalPages() || 1 }}</span>
+    <button class="btn-page" (click)="nextPage()" [disabled]="page() >= totalPages() - 1">
+      Siguiente <mat-icon>chevron_right</mat-icon>
+    </button>
+  </div>
+}

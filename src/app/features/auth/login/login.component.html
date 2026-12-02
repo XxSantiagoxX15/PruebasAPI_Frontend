@@ -1,0 +1,205 @@
+<div class="login-page">
+  <!-- Panel izquierdo: Branding -->
+  <div class="brand-panel">
+    <div class="brand-content">
+      <div class="brand-logo">
+        <div class="logo-icon">
+          <mat-icon>account_balance_wallet</mat-icon>
+        </div>
+        <h1>NóminaPro</h1>
+      </div>
+      <p class="brand-tagline">Sistema Integral de Gestión de Nómina Colombiana</p>
+
+      <div class="brand-features">
+        <div class="feature-item">
+          <mat-icon>verified</mat-icon>
+          <span>Cálculos conforme a legislación colombiana</span>
+        </div>
+        <div class="feature-item">
+          <mat-icon>shield</mat-icon>
+          <span>Multi-autenticación segura</span>
+        </div>
+        <div class="feature-item">
+          <mat-icon>speed</mat-icon>
+          <span>Procesamiento de planillas en tiempo real</span>
+        </div>
+        <div class="feature-item">
+          <mat-icon>payments</mat-icon>
+          <span>Pasarela de pagos integrada</span>
+        </div>
+      </div>
+
+      <div class="brand-footer">
+        <p>&copy; 2024 NóminaPro — Todos los derechos reservados</p>
+      </div>
+    </div>
+    <!-- Decorative shapes -->
+    <div class="deco-circle deco-1"></div>
+    <div class="deco-circle deco-2"></div>
+    <div class="deco-circle deco-3"></div>
+  </div>
+
+  <!-- Panel derecho: Formulario -->
+  <div class="form-panel">
+    <div class="form-wrapper">
+      <div class="form-header">
+        <div class="mobile-logo">
+          <mat-icon>account_balance_wallet</mat-icon>
+          <span>NóminaPro</span>
+        </div>
+        <h2>Bienvenido de nuevo</h2>
+        <p>Ingrese sus credenciales para acceder al sistema</p>
+      </div>
+
+      <form (ngSubmit)="login()" class="login-form">
+        <!-- Auth Method -->
+        <div class="input-group">
+          <label>
+            <mat-icon>security</mat-icon>
+            Método de Autenticación
+          </label>
+          <div class="auth-methods">
+            @for (m of authMethods; track m.value) {
+              <button
+                type="button"
+                class="auth-chip"
+                [class.active]="authMethod === m.value"
+                (click)="authMethod = m.value"
+                [title]="m.desc"
+              >
+                <mat-icon>{{ m.icon }}</mat-icon>
+                {{ m.label }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <!-- Credential fields: Username/Password for JWT, Basic, Session -->
+        @if (authMethod === 'JWT' || authMethod === 'BASIC' || authMethod === 'SESSION') {
+          <div class="input-group">
+            <label for="username">
+              <mat-icon>person</mat-icon>
+              Usuario
+            </label>
+            <input id="username" type="text" [(ngModel)]="username" name="username"
+                   placeholder="Ingrese su usuario" autocomplete="username">
+          </div>
+
+          <div class="input-group">
+            <label for="password">
+              <mat-icon>lock</mat-icon>
+              Contraseña
+            </label>
+            <div class="password-wrapper">
+              <input id="password" [type]="showPassword() ? 'text' : 'password'"
+                     [(ngModel)]="password" name="password"
+                     placeholder="Ingrese su contraseña" autocomplete="current-password">
+              <button type="button" class="toggle-password" (click)="togglePassword()">
+                <mat-icon>{{ showPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+              </button>
+            </div>
+          </div>
+        }
+
+        <!-- OAuth2 Client Credentials -->
+        @if (authMethod === 'OAUTH2') {
+          <div class="auth-info-banner oauth2">
+            <mat-icon>cloud</mat-icon>
+            <span>OAuth 2.0 — Client Credentials Grant</span>
+          </div>
+          <div class="input-group">
+            <label for="clientId">
+              <mat-icon>badge</mat-icon>
+              Client ID
+            </label>
+            <input id="clientId" type="text" [(ngModel)]="clientId" name="clientId"
+                   placeholder="ID del cliente OAuth2">
+          </div>
+          <div class="input-group">
+            <label for="clientSecret">
+              <mat-icon>lock</mat-icon>
+              Client Secret
+            </label>
+            <div class="password-wrapper">
+              <input id="clientSecret" [type]="showPassword() ? 'text' : 'password'"
+                     [(ngModel)]="clientSecret" name="clientSecret"
+                     placeholder="Secreto del cliente OAuth2">
+              <button type="button" class="toggle-password" (click)="togglePassword()">
+                <mat-icon>{{ showPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+              </button>
+            </div>
+          </div>
+        }
+
+        <!-- API Key -->
+        @if (authMethod === 'API_KEY') {
+          <div class="auth-info-banner apikey">
+            <mat-icon>key</mat-icon>
+            <span>Autenticación por API Key — Header X-API-Key</span>
+          </div>
+          <div class="input-group">
+            <label for="apiKeyInput">
+              <mat-icon>key</mat-icon>
+              API Key
+            </label>
+            <div class="password-wrapper">
+              <input id="apiKeyInput" [type]="showPassword() ? 'text' : 'password'"
+                     [(ngModel)]="apiKeyInput" name="apiKeyInput"
+                     placeholder="Ingrese su API Key">
+              <button type="button" class="toggle-password" (click)="togglePassword()">
+                <mat-icon>{{ showPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+              </button>
+            </div>
+          </div>
+          <div class="auth-hint">
+            <mat-icon>info</mat-icon>
+            <span>Obtenga su API Key registrando un usuario o desde el panel de administración</span>
+          </div>
+        }
+
+        <!-- Error -->
+        @if (errorMsg()) {
+          <div class="error-alert">
+            <mat-icon>error_outline</mat-icon>
+            <span>{{ errorMsg() }}</span>
+          </div>
+        }
+
+        <!-- Submit -->
+        <button class="btn-login" type="submit" [disabled]="loading()">
+          @if (loading()) {
+            <mat-spinner diameter="22" color="accent"></mat-spinner>
+            <span>Autenticando...</span>
+          } @else {
+            <mat-icon>login</mat-icon>
+            <span>Iniciar Sesión</span>
+          }
+        </button>
+      </form>
+
+      <!-- Test users -->
+      <div class="test-section">
+        <div class="divider">
+          <span>Usuarios de prueba</span>
+        </div>
+        <div class="test-users-grid">
+          @for (u of testUsers; track u.user) {
+            <button
+              class="test-user-card"
+              [class.selected]="username === u.user"
+              (click)="fillUser(u.user, u.pass)"
+            >
+              <div class="user-avatar" [attr.data-role]="u.role">
+                {{ u.user.charAt(0).toUpperCase() }}
+              </div>
+              <div class="user-info">
+                <strong>{{ u.user }}</strong>
+                <span class="role-badge">{{ u.role }}</span>
+              </div>
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

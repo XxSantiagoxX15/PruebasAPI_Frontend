@@ -1,0 +1,597 @@
+<div class="gateway-container">
+  <!-- Header -->
+  <div class="gateway-header">
+    <div class="gateway-logo">
+      <span class="material-icons">account_balance</span>
+      <span class="logo-text">NominaPay</span>
+    </div>
+    <div class="header-right">
+      @if (remainingTime() && step() !== 'success' && step() !== 'error' && step() !== 'expired') {
+        <span class="timer"><span class="material-icons">timer</span> {{ remainingTime() }}</span>
+      }
+      <div class="secure-badge">
+        <span class="material-icons">lock</span> SSL 256-bit
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  @if (loading()) {
+    <div class="loading-screen">
+      <div class="spinner"></div>
+      <p>Cargando sesión de pago...</p>
+    </div>
+  }
+
+  <!-- ═══ STEP: METHOD SELECTION ═══ -->
+  @if (step() === 'method' && !loading()) {
+    <div class="payment-content">
+      <div class="order-summary">
+        <div class="summary-top">
+          <span class="material-icons summary-icon">receipt_long</span>
+          <div>
+            <h3>{{ paymentSession()?.planillaCode }}</h3>
+            <p class="company-name">{{ paymentSession()?.companyName || 'Pago de nómina' }}</p>
+          </div>
+        </div>
+        <div class="summary-amount">
+          <span>Total a pagar</span>
+          <strong>{{ formattedAmount() }}</strong>
+        </div>
+      </div>
+
+      <h3 class="section-title">Seleccione su medio de pago</h3>
+
+      <div class="methods-grid">
+        <!-- Tarjeta Crédito -->
+        <button class="method-card" (click)="selectMethod('CREDIT_CARD')">
+          <div class="method-icon credit"><span class="material-icons">credit_card</span></div>
+          <div class="method-info">
+            <strong>Tarjeta de Crédito</strong>
+            <small>Visa, Mastercard, Amex</small>
+          </div>
+          <span class="material-icons arrow">chevron_right</span>
+        </button>
+
+        <!-- Tarjeta Débito -->
+        <button class="method-card" (click)="selectMethod('DEBIT_CARD')">
+          <div class="method-icon debit"><span class="material-icons">credit_card</span></div>
+          <div class="method-info">
+            <strong>Tarjeta Débito</strong>
+            <small>Todas las franquicias</small>
+          </div>
+          <span class="material-icons arrow">chevron_right</span>
+        </button>
+
+        <!-- PSE -->
+        <button class="method-card" (click)="selectMethod('PSE')">
+          <div class="method-icon pse"><span class="material-icons">account_balance</span></div>
+          <div class="method-info">
+            <strong>PSE — Débito Bancario</strong>
+            <small>Pago directo desde su cuenta</small>
+          </div>
+          <span class="material-icons arrow">chevron_right</span>
+        </button>
+
+        <!-- Nequi -->
+        <button class="method-card" (click)="selectMethod('NEQUI')">
+          <div class="method-icon nequi"><span class="material-icons">phone_android</span></div>
+          <div class="method-info">
+            <strong>Nequi</strong>
+            <small>Pago con código de verificación</small>
+          </div>
+          <span class="material-icons arrow">chevron_right</span>
+        </button>
+
+        <!-- Daviplata -->
+        <button class="method-card" (click)="selectMethod('DAVIPLATA')">
+          <div class="method-icon daviplata"><span class="material-icons">phone_android</span></div>
+          <div class="method-info">
+            <strong>Daviplata</strong>
+            <small>Pago desde su billetera digital</small>
+          </div>
+          <span class="material-icons arrow">chevron_right</span>
+        </button>
+      </div>
+
+      <button class="cancel-button" (click)="goToPlanillas()">
+        <span class="material-icons">arrow_back</span> Cancelar y volver
+      </button>
+    </div>
+  }
+
+  <!-- ═══ STEP: CREDIT CARD FORM ═══ -->
+  @if (step() === 'form' && selectedMethod() === 'CREDIT_CARD') {
+    <div class="payment-content">
+      <button class="back-link" (click)="goBackToMethods()">
+        <span class="material-icons">arrow_back</span> Cambiar medio de pago
+      </button>
+
+      <div class="card-visual">
+        <div class="card-front credit-visual">
+          <div class="card-brand-row">
+            <span class="material-icons">credit_card</span>
+            <span class="card-brand">{{ getCardBrand() || 'CRÉDITO' }}</span>
+          </div>
+          <div class="card-number-display">{{ formatCardNumber(cardNumber()) || '•••• •••• •••• ••••' }}</div>
+          <div class="card-bottom-row">
+            <div><small>TITULAR</small><span>{{ cardHolder() || 'NOMBRE COMPLETO' }}</span></div>
+            <div><small>EXPIRA</small><span>{{ expiryMonth() || 'MM' }}/{{ expiryYear() || 'AA' }}</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-form">
+        <div class="form-group">
+          <label>Número de tarjeta</label>
+          <div class="input-with-icon">
+            <span class="material-icons">credit_card</span>
+            <input type="text" placeholder="4111 1111 1111 1111"
+                   [value]="formatCardNumber(cardNumber())" (input)="onCardNumberInput($event)"
+                   maxlength="19" autocomplete="cc-number">
+          </div>
+          <span class="hint">Prueba: 4111 1111 1111 1111 (éxito) · 4000 0000 0000 0002 (rechazo)</span>
+        </div>
+
+        <div class="form-group">
+          <label>Titular de la tarjeta</label>
+          <div class="input-with-icon">
+            <span class="material-icons">person</span>
+            <input type="text" placeholder="JUAN CARLOS GARCÍA" [(ngModel)]="cardHolder"
+                   maxlength="100" style="text-transform: uppercase">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Expiración</label>
+            <div class="expiry-row">
+              <select [(ngModel)]="expiryMonth" class="select-field">
+                <option value="">MM</option>
+                @for (m of ['01','02','03','04','05','06','07','08','09','10','11','12']; track m) {
+                  <option [value]="m">{{ m }}</option>
+                }
+              </select>
+              <span class="separator">/</span>
+              <select [(ngModel)]="expiryYear" class="select-field">
+                <option value="">AA</option>
+                @for (y of ['25','26','27','28','29','30','31']; track y) {
+                  <option [value]="y">{{ y }}</option>
+                }
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>CVV</label>
+            <div class="input-with-icon short">
+              <span class="material-icons">security</span>
+              <input type="password" placeholder="123" [value]="cvv()" (input)="onCvvInput($event)" maxlength="4">
+            </div>
+          </div>
+        </div>
+
+        <div class="installments">
+          <label>Cuotas</label>
+          <select class="select-field full">
+            <option value="1">1 cuota — {{ formattedAmount() }}</option>
+            <option value="3">3 cuotas sin interés</option>
+            <option value="6">6 cuotas</option>
+            <option value="12">12 cuotas</option>
+            <option value="24">24 cuotas</option>
+            <option value="36">36 cuotas</option>
+          </select>
+        </div>
+
+        <button class="pay-button credit-btn" [disabled]="!isCardFormValid" (click)="processCardPayment()">
+          <span class="material-icons">lock</span> Pagar {{ formattedAmount() }}
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- ═══ STEP: DEBIT CARD FORM ═══ -->
+  @if (step() === 'form' && selectedMethod() === 'DEBIT_CARD') {
+    <div class="payment-content">
+      <button class="back-link" (click)="goBackToMethods()">
+        <span class="material-icons">arrow_back</span> Cambiar medio de pago
+      </button>
+
+      <div class="card-visual">
+        <div class="card-front debit-visual">
+          <div class="card-brand-row">
+            <span class="material-icons">credit_card</span>
+            <span class="card-brand">DÉBITO {{ getCardBrand() }}</span>
+          </div>
+          <div class="card-number-display">{{ formatCardNumber(cardNumber()) || '•••• •••• •••• ••••' }}</div>
+          <div class="card-bottom-row">
+            <div><small>TITULAR</small><span>{{ cardHolder() || 'NOMBRE COMPLETO' }}</span></div>
+            <div><small>EXPIRA</small><span>{{ expiryMonth() || 'MM' }}/{{ expiryYear() || 'AA' }}</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-form">
+        <div class="form-group">
+          <label>Número de tarjeta</label>
+          <div class="input-with-icon">
+            <span class="material-icons">credit_card</span>
+            <input type="text" placeholder="4111 1111 1111 1111"
+                   [value]="formatCardNumber(cardNumber())" (input)="onCardNumberInput($event)"
+                   maxlength="19">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Titular de la tarjeta</label>
+          <div class="input-with-icon">
+            <span class="material-icons">person</span>
+            <input type="text" placeholder="JUAN CARLOS GARCÍA" [(ngModel)]="cardHolder"
+                   maxlength="100" style="text-transform: uppercase">
+          </div>
+        </div>
+
+        <div class="form-row three-cols">
+          <div class="form-group">
+            <label>Expiración</label>
+            <div class="expiry-row">
+              <select [(ngModel)]="expiryMonth" class="select-field">
+                <option value="">MM</option>
+                @for (m of ['01','02','03','04','05','06','07','08','09','10','11','12']; track m) {
+                  <option [value]="m">{{ m }}</option>
+                }
+              </select>
+              <span class="separator">/</span>
+              <select [(ngModel)]="expiryYear" class="select-field">
+                <option value="">AA</option>
+                @for (y of ['25','26','27','28','29','30','31']; track y) {
+                  <option [value]="y">{{ y }}</option>
+                }
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>CVV</label>
+            <div class="input-with-icon short">
+              <span class="material-icons">security</span>
+              <input type="password" placeholder="123" [value]="cvv()" (input)="onCvvInput($event)" maxlength="4">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>PIN</label>
+            <div class="input-with-icon short">
+              <span class="material-icons">pin</span>
+              <input type="password" placeholder="••••" [value]="debitPin()" (input)="onPinInput($event)" maxlength="4">
+            </div>
+          </div>
+        </div>
+
+        <div class="debit-notice">
+          <span class="material-icons">info</span>
+          <span>El débito será inmediato desde su cuenta bancaria asociada a la tarjeta.</span>
+        </div>
+
+        <button class="pay-button debit-btn" [disabled]="!isDebitFormValid" (click)="processCardPayment()">
+          <span class="material-icons">lock</span> Debitar {{ formattedAmount() }}
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- ═══ STEP: PSE FORM ═══ -->
+  @if (step() === 'form' && selectedMethod() === 'PSE') {
+    <div class="payment-content">
+      <button class="back-link" (click)="goBackToMethods()">
+        <span class="material-icons">arrow_back</span> Cambiar medio de pago
+      </button>
+
+      <div class="pse-header">
+        <div class="pse-logo">
+          <span class="material-icons">account_balance</span>
+          <span>PSE</span>
+        </div>
+        <small>Pagos Seguros en Línea</small>
+      </div>
+
+      <div class="card-form pse-form">
+        <div class="form-group">
+          <label>Tipo de persona</label>
+          <div class="person-type-row">
+            <button class="type-btn" [class.active]="personType() === 'natural'" (click)="personType.set('natural')">
+              <span class="material-icons">person</span> Natural
+            </button>
+            <button class="type-btn" [class.active]="personType() === 'juridica'" (click)="personType.set('juridica')">
+              <span class="material-icons">business</span> Jurídica
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Banco</label>
+          <select [(ngModel)]="selectedBank" class="select-field full bank-select">
+            <option value="">Seleccione su banco...</option>
+            @for (bank of banks; track bank.code) {
+              <option [value]="bank.code">{{ bank.name }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group" style="flex:0 0 120px">
+            <label>Tipo Doc.</label>
+            <select [(ngModel)]="docType" class="select-field full">
+              <option value="CC">CC</option>
+              <option value="NIT">NIT</option>
+              <option value="CE">CE</option>
+              <option value="PP">Pasaporte</option>
+              <option value="TI">TI</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Número de documento</label>
+            <div class="input-with-icon">
+              <span class="material-icons">badge</span>
+              <input type="text" placeholder="1234567890" [value]="docNumber()" (input)="onDocInput($event)" maxlength="12">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Correo electrónico</label>
+          <div class="input-with-icon">
+            <span class="material-icons">email</span>
+            <input type="email" placeholder="correo@ejemplo.com" [(ngModel)]="pseEmail">
+          </div>
+          <span class="hint">Recibirá el comprobante de pago en este correo</span>
+        </div>
+
+        <div class="pse-notice">
+          <span class="material-icons">open_in_new</span>
+          <span>Será redirigido al portal de su banco para autorizar el pago.</span>
+        </div>
+
+        <button class="pay-button pse-btn" [disabled]="!isPseFormValid" (click)="processPsePayment()">
+          <span class="material-icons">account_balance</span> Pagar con {{ getBankName() || 'PSE' }}
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- ═══ STEP: NEQUI / DAVIPLATA FORM ═══ -->
+  @if (step() === 'form' && (selectedMethod() === 'NEQUI' || selectedMethod() === 'DAVIPLATA')) {
+    <div class="payment-content">
+      <button class="back-link" (click)="goBackToMethods()">
+        <span class="material-icons">arrow_back</span> Cambiar medio de pago
+      </button>
+
+      <div class="wallet-header" [class.nequi-theme]="selectedMethod() === 'NEQUI'" [class.daviplata-theme]="selectedMethod() === 'DAVIPLATA'">
+        <span class="material-icons">phone_android</span>
+        <h3>{{ selectedMethod() === 'NEQUI' ? 'Nequi' : 'Daviplata' }}</h3>
+        <p>Pago desde tu billetera digital</p>
+      </div>
+
+      <div class="card-form wallet-form">
+        <div class="wallet-amount">{{ formattedAmount() }}</div>
+
+        <div class="form-group">
+          <label>Número de celular registrado</label>
+          <div class="input-with-icon phone-input">
+            <span class="country-code">+57</span>
+            <input type="tel" placeholder="300 123 4567" [value]="phoneNumber()" (input)="onPhoneInput($event)" maxlength="10">
+          </div>
+          <span class="hint">Ingrese el número asociado a su cuenta {{ selectedMethod() === 'NEQUI' ? 'Nequi' : 'Daviplata' }}</span>
+        </div>
+
+        <div class="wallet-steps">
+          <div class="wallet-step">
+            <div class="step-num">1</div>
+            <span>Ingrese su número de celular</span>
+          </div>
+          <div class="wallet-step">
+            <div class="step-num">2</div>
+            <span>Recibirá un código de verificación</span>
+          </div>
+          <div class="wallet-step">
+            <div class="step-num">3</div>
+            <span>Confirme el pago con el código</span>
+          </div>
+        </div>
+
+        @if (otpError()) {
+          <div class="otp-error-msg">
+            <span class="material-icons">error</span>
+            {{ otpError() }}
+          </div>
+        }
+
+        <button class="pay-button" [class.nequi-btn]="selectedMethod() === 'NEQUI'" [class.daviplata-btn]="selectedMethod() === 'DAVIPLATA'"
+                [disabled]="!isPhoneFormValid || otpLoading()" (click)="sendOtp()">
+          @if (otpLoading()) {
+            <span class="mini-spinner"></span> Enviando código...
+          } @else {
+            <span class="material-icons">send</span> Enviar código de verificación
+          }
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- ═══ STEP: OTP VERIFICATION ═══ -->
+  @if (step() === 'otp') {
+    <div class="payment-content">
+      <div class="otp-screen" [class.nequi-theme]="selectedMethod() === 'NEQUI'" [class.daviplata-theme]="selectedMethod() === 'DAVIPLATA'">
+        <div class="otp-icon">
+          <span class="material-icons">sms</span>
+        </div>
+        <h3>Código de verificación</h3>
+        <p>Enviamos un código de 6 dígitos al <strong>{{ otpMaskedPhone() || '+57 ' + phoneNumber() }}</strong></p>
+
+        <div class="otp-input-group">
+          <div class="input-with-icon otp-field">
+            <span class="material-icons">pin</span>
+            <input type="text" placeholder="000000" [value]="otpCode()" (input)="onOtpInput($event)"
+                   maxlength="6" style="font-size:24px; letter-spacing:8px; text-align:center"
+                   [disabled]="otpAttemptsLeft() <= 0 || otpLoading()">
+          </div>
+        </div>
+
+        @if (otpError()) {
+          <div class="otp-error-msg">
+            <span class="material-icons">error</span>
+            {{ otpError() }}
+          </div>
+        }
+
+        @if (otpAttemptsLeft() > 0 && otpAttemptsLeft() < 3) {
+          <div class="otp-attempts-warning">
+            <span class="material-icons">warning</span>
+            {{ otpAttemptsLeft() }} intento(s) restante(s)
+          </div>
+        }
+
+        <div class="otp-hint">
+          @if (otpCountdown() > 0) {
+            El código expira en {{ Math.floor(otpCountdown() / 60) }}:{{ (otpCountdown() % 60).toString().padStart(2, '0') }}
+          } @else {
+            El código ha expirado. Solicite uno nuevo.
+          }
+        </div>
+        @if (otpReceivedCode()) {
+          <div class="otp-test-code">
+            <span class="material-icons">science</span>
+            <strong>Modo pruebas — Tu código OTP es: {{ otpReceivedCode() }}</strong>
+          </div>
+        }
+
+        <button class="pay-button" [class.nequi-btn]="selectedMethod() === 'NEQUI'" [class.daviplata-btn]="selectedMethod() === 'DAVIPLATA'"
+                [disabled]="!isOtpValid || otpAttemptsLeft() <= 0 || otpLoading()" (click)="confirmOtp()">
+          @if (otpLoading()) {
+            <span class="mini-spinner"></span> Verificando...
+          } @else {
+            <span class="material-icons">check</span> Confirmar pago {{ formattedAmount() }}
+          }
+        </button>
+
+        <button class="resend-btn" [disabled]="otpCountdown() > 0" (click)="resendOtp()">
+          @if (otpCountdown() > 0) {
+            Reenviar código en {{ otpCountdown() }}s
+          } @else {
+            <span class="material-icons">refresh</span> Reenviar código
+          }
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- ═══ STEP: PSE REDIRECT SIMULATION ═══ -->
+  @if (step() === 'redirect') {
+    <div class="redirect-screen">
+      <div class="bank-portal" [style.border-top-color]="getBankColor()">
+        <div class="bank-portal-header" [style.background]="getBankColor()">
+          <span class="material-icons">account_balance</span>
+          <strong>{{ getBankName() }}</strong>
+        </div>
+        <div class="bank-portal-body">
+          <div class="bank-spinner"></div>
+          <h3>Conectando con su banco...</h3>
+          <p>Estamos redirigiendo al portal seguro de <strong>{{ getBankName() }}</strong> para autorizar el débito.</p>
+          <div class="bank-amount">{{ formattedAmount() }}</div>
+          <p class="bank-warning">No cierre esta ventana ni presione atrás.</p>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ═══ STEP: PROCESSING ═══ -->
+  @if (step() === 'processing') {
+    <div class="processing-screen">
+      <div class="processing-animation">
+        <div class="proc-circle">
+          <span class="material-icons">{{ processingIcon() }}</span>
+        </div>
+        <div class="dots"><span></span><span></span><span></span></div>
+        <div class="proc-circle bank-circle">
+          <span class="material-icons">verified</span>
+        </div>
+      </div>
+      <h2>Procesando pago...</h2>
+      <p>{{ processingMessage() }}</p>
+      <p class="warning">No cierre esta ventana ni presione atrás.</p>
+      <div class="processing-amount">{{ formattedAmount() }}</div>
+    </div>
+  }
+
+  <!-- ═══ STEP: SUCCESS ═══ -->
+  @if (step() === 'success') {
+    <div class="result-screen success">
+      <div class="success-animation">
+        <div class="success-circle">
+          <span class="material-icons">check</span>
+        </div>
+      </div>
+      <h2>¡Pago exitoso!</h2>
+      <p class="result-message">La planilla ha sido marcada como <strong>PAGADA</strong></p>
+
+      @if (confirmResponse()) {
+        <div class="receipt">
+          <div class="receipt-header">
+            <span class="material-icons">receipt_long</span> Comprobante de pago
+          </div>
+          <div class="receipt-row">
+            <span>Referencia</span><strong>{{ confirmResponse()?.transactionReference }}</strong>
+          </div>
+          <div class="receipt-row">
+            <span>Autorización</span><strong>{{ confirmResponse()?.authorizationCode }}</strong>
+          </div>
+          <div class="receipt-row">
+            <span>Monto pagado</span><strong>{{ formattedAmount() }}</strong>
+          </div>
+          <div class="receipt-row">
+            <span>Medio de pago</span><strong>{{ getMethodLabel() }}</strong>
+          </div>
+          <div class="receipt-row">
+            <span>Fecha</span><strong>{{ confirmResponse()?.paidAt | date:'medium' }}</strong>
+          </div>
+        </div>
+      }
+
+      <button class="pay-button" (click)="goToPlanillas()">
+        <span class="material-icons">arrow_back</span> Volver a Planillas
+      </button>
+    </div>
+  }
+
+  <!-- ═══ STEP: ERROR ═══ -->
+  @if (step() === 'error') {
+    <div class="result-screen error">
+      <div class="error-circle"><span class="material-icons">close</span></div>
+      <h2>Pago rechazado</h2>
+      <p class="result-message">{{ errorMessage() }}</p>
+      <div class="error-actions">
+        <button class="pay-button" (click)="retryPayment()">
+          <span class="material-icons">refresh</span> Intentar de nuevo
+        </button>
+        <button class="cancel-button" (click)="goToPlanillas()">Volver a Planillas</button>
+      </div>
+    </div>
+  }
+
+  <!-- ═══ STEP: EXPIRED ═══ -->
+  @if (step() === 'expired') {
+    <div class="result-screen expired">
+      <div class="expired-circle"><span class="material-icons">timer_off</span></div>
+      <h2>Sesión expirada</h2>
+      <p class="result-message">La sesión de pago ha expirado. Inicie un nuevo pago desde la planilla.</p>
+      <button class="pay-button" (click)="goToPlanillas()">
+        <span class="material-icons">arrow_back</span> Volver a Planillas
+      </button>
+    </div>
+  }
+
+  <!-- Footer -->
+  <div class="gateway-footer">
+    <p>Pasarela de pagos simulada — Entorno de desarrollo</p>
+    <div class="card-brands">
+      <span>Visa</span> · <span>Mastercard</span> · <span>PSE</span> · <span>Nequi</span> · <span>Daviplata</span>
+    </div>
+  </div>
+</div>

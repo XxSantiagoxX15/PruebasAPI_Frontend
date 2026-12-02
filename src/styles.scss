@@ -1,0 +1,222 @@
+@use '@angular/material' as mat;
+
+// ========== GLOBAL STYLES ==========
+:root {
+  --primary: #1a73e8;
+  --primary-dark: #1557b0;
+  --primary-light: #e8f0fe;
+  --accent: #ff6d00;
+  --success: #0f9d58;
+  --warning: #f9ab00;
+  --danger: #d93025;
+  --bg: #f1f3f4;
+  --surface: #ffffff;
+  --text: #202124;
+  --text-secondary: #5f6368;
+  --border: #dadce0;
+  --sidebar-bg: #1e293b;
+  --sidebar-text: #94a3b8;
+  --sidebar-active: #3b82f6;
+  --sidebar-hover: #334155;
+  --radius: 8px;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 4px 6px rgba(0, 0, 0, 0.1), 0 2px 4px rgba(0, 0, 0, 0.06);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+// ========== CARDS ==========
+.card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+
+  h2 {
+    font-size: 16px;
+    font-weight: 600;
+  }
+}
+
+// ========== STATS ==========
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+
+  .stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    mat-icon { color: #fff; }
+    &.blue { background: var(--primary); }
+    &.green { background: var(--success); }
+    &.orange { background: var(--accent); }
+    &.red { background: var(--danger); }
+  }
+
+  .stat-info {
+    h3 { font-size: 24px; font-weight: 700; }
+    p { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+  }
+}
+
+// ========== STATUS BADGES ==========
+.status-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.status-active, .status-aprobada, .status-pagada {
+  background: #e6f4ea;
+  color: #137333;
+}
+
+.status-inactive, .status-anulada {
+  background: #fce8e6;
+  color: #c5221f;
+}
+
+.status-borrador {
+  background: #e8f0fe;
+  color: #1a73e8;
+}
+
+.status-en_revision {
+  background: #fef7e0;
+  color: #b06000;
+}
+
+// ========== AUTH CHIPS ==========
+.auth-chip {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  margin: 2px;
+
+  &.jwt { background: #e8f5e9; color: #2e7d32; }
+  &.basic { background: #e3f2fd; color: #1565c0; }
+  &.api_key { background: #fff3e0; color: #e65100; }
+  &.oauth2 { background: #f3e5f5; color: #7b1fa2; }
+  &.session { background: #fce4ec; color: #c62828; }
+}
+
+// ========== TABLES ==========
+table.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+
+  thead th {
+    text-align: left;
+    padding: 12px 16px;
+    background: var(--bg);
+    font-weight: 600;
+    color: var(--text-secondary);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid var(--border);
+  }
+
+  tbody td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  tbody tr:hover {
+    background: rgba(26, 115, 232, 0.03);
+  }
+}
+
+// ========== PERMISSION MATRIX ==========
+.permission-matrix {
+  width: 100%;
+  border-collapse: collapse;
+
+  th, td {
+    padding: 12px;
+    text-align: center;
+    border: 1px solid var(--border);
+  }
+
+  th { background: var(--bg); font-size: 12px; }
+  td:first-child { text-align: left; font-weight: 600; }
+}
+
+// ========== UTILS ==========
+.text-secondary { color: var(--text-secondary); }
+.text-sm { font-size: 13px; }
+.text-xs { font-size: 11px; }
+.mt-1 { margin-top: 8px; }
+.mt-2 { margin-top: 16px; }
+.mb-2 { margin-bottom: 16px; }
+.flex-center { display: flex; align-items: center; justify-content: center; }
+
+.loading-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60px;
+  gap: 12px;
+  color: var(--text-secondary);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-secondary);
+
+  mat-icon {
+    font-size: 64px;
+    width: 64px;
+    height: 64px;
+    color: var(--border);
+    margin-bottom: 16px;
+  }
+
+  h3 {
+    font-size: 16px;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+}

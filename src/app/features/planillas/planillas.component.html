@@ -1,0 +1,54 @@
+@if (loading()) {
+  <div class="loading-container"><mat-spinner diameter="32"></mat-spinner> Cargando planillas...</div>
+} @else {
+  <div class="card">
+    <div class="card-header">
+      <h2>Planillas de Nómina</h2>
+      <button class="btn btn-primary btn-sm" (click)="openGenerate()">
+        <mat-icon>calculate</mat-icon> Generar Nómina
+      </button>
+    </div>
+
+    @if (planillas().length) {
+      <div style="overflow-x:auto;">
+        <table class="data-table">
+          <thead><tr>
+            <th>ID</th><th>Periodo</th><th>Empresa</th><th>Devengado</th>
+            <th>Deducciones</th><th>Neto</th><th>Aportes</th><th>Estado</th><th>Acciones</th>
+          </tr></thead>
+          <tbody>
+            @for (p of planillas(); track p.id) {
+              <tr>
+                <td>#{{ p.id }}</td>
+                <td>{{ p.periodStart || p.period || '-' }}</td>
+                <td>{{ p.companyName || '-' }}</td>
+                <td>{{ p.totalDevengado | copCurrency }}</td>
+                <td>{{ p.totalDeducciones | copCurrency }}</td>
+                <td><strong>{{ p.totalNeto | copCurrency }}</strong></td>
+                <td>{{ p.totalAportes | copCurrency }}</td>
+                <td><span class="status-badge" [ngClass]="'status-' + p.status.toLowerCase()">{{ p.status }}</span></td>
+                <td class="actions-cell">
+                  <button class="btn btn-outline btn-sm" (click)="openStatus(p)" title="Cambiar estado">
+                    <mat-icon>swap_horiz</mat-icon>
+                  </button>
+                  @if (p.status === 'APROBADA') {
+                    <button class="btn btn-success btn-sm" (click)="openPayment(p)" title="Pagar planilla">
+                      <mat-icon>payment</mat-icon> Pagar
+                    </button>
+                  }
+                  @if (p.status === 'PAGADA') {
+                    <span class="paid-badge">
+                      <mat-icon>check_circle</mat-icon> Pagada
+                    </span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="empty-state"><mat-icon>receipt_long</mat-icon><h3>No hay planillas</h3></div>
+    }
+  </div>
+}

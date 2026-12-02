@@ -1,0 +1,75 @@
+@if (loading()) {
+  <div class="loading-container"><mat-spinner diameter="32"></mat-spinner> Cargando roles...</div>
+} @else {
+  <!-- Permission Matrix -->
+  <div class="card">
+    <div class="card-header"><h2>Matriz de Permisos de Autenticación</h2></div>
+    <p class="text-sm text-secondary mb-2">
+      Cada rol tiene métodos de autenticación definidos en la BD (tabla <code>role_auth_types</code>).
+      El filtro <code>AuthTypeValidationFilter</code> valida en cada request.
+    </p>
+    <table class="permission-matrix">
+      <thead>
+        <tr>
+          <th style="text-align:left;width:150px;">Rol</th>
+          @for (m of allMethods; track m) { <th>{{ m }}</th> }
+        </tr>
+      </thead>
+      <tbody>
+        @for (role of roles(); track role.id) {
+          <tr>
+            <td>{{ role.code }}</td>
+            @for (m of allMethods; track m) {
+              <td>
+                @if (hasMethod(role, m)) {
+                  <mat-icon class="check-icon">check_circle</mat-icon>
+                } @else {
+                  <mat-icon class="cross-icon">cancel</mat-icon>
+                }
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+    <!-- Auth Types -->
+    <div class="card">
+      <div class="card-header"><h2>Tipos de Autenticación</h2></div>
+      <table class="data-table">
+        <thead><tr><th>Código</th><th>Nombre</th><th>Descripción</th><th>Estado</th></tr></thead>
+        <tbody>
+          @for (t of authTypes(); track t.id) {
+            <tr>
+              <td><span class="auth-chip" [ngClass]="t.code.toLowerCase()">{{ t.code }}</span></td>
+              <td>{{ t.name }}</td>
+              <td class="text-xs">{{ t.description || '-' }}</td>
+              <td><span class="status-badge" [class.status-active]="t.isActive" [class.status-inactive]="!t.isActive">
+                {{ t.isActive ? 'Activo' : 'Inactivo' }}</span></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Role Detail -->
+    <div class="card">
+      <div class="card-header"><h2>Detalle por Rol</h2></div>
+      @for (r of roles(); track r.id) {
+        <div class="role-detail">
+          <div class="role-name">{{ r.code }} <span class="text-secondary text-xs">— {{ r.name }}</span></div>
+          <div class="auth-chips">
+            @for (a of r.allowedAuthTypes; track a.code) {
+              <span class="auth-chip" [ngClass]="a.code.toLowerCase()">{{ a.code }}</span>
+            }
+            @if (!r.allowedAuthTypes?.length) {
+              <span class="text-secondary text-xs">Sin métodos</span>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+}

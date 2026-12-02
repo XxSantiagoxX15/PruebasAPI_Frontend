@@ -1,0 +1,64 @@
+@if (loading()) {
+  <div class="loading-container"><mat-spinner diameter="32"></mat-spinner> Cargando dashboard...</div>
+} @else {
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon blue"><mat-icon>business</mat-icon></div>
+      <div class="stat-info"><h3>{{ companies().length }}</h3><p>Empresas</p></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon green"><mat-icon>receipt_long</mat-icon></div>
+      <div class="stat-info"><h3>{{ planillas().length }}</h3><p>Planillas</p></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon orange"><mat-icon>payments</mat-icon></div>
+      <div class="stat-info"><h3>{{ totalNeto | copCurrency }}</h3><p>Total Nómina</p></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon red"><mat-icon>task_alt</mat-icon></div>
+      <div class="stat-info"><h3>{{ aprobadas }}</h3><p>Aprobadas / Pagadas</p></div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <!-- Recent Planillas -->
+    <div class="card">
+      <div class="card-header"><h2>Planillas Recientes</h2></div>
+      @if (planillas().length) {
+        <table class="data-table">
+          <thead><tr><th>Periodo</th><th>Empresa</th><th>Estado</th><th>Neto</th></tr></thead>
+          <tbody>
+            @for (p of planillas().slice(0, 5); track p.id) {
+              <tr>
+                <td>{{ p.periodStart || p.period || '-' }}</td>
+                <td>{{ p.companyName || '-' }}</td>
+                <td><span class="status-badge" [ngClass]="'status-' + p.status.toLowerCase()">{{ p.status }}</span></td>
+                <td>{{ p.totalNeto | copCurrency }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <div class="empty-state"><p>No hay planillas</p></div>
+      }
+    </div>
+
+    <!-- System Info -->
+    <div class="card">
+      <div class="card-header"><h2>Información del Sistema</h2></div>
+      <div class="system-info">
+        <div><strong>Usuario:</strong> {{ auth.currentUser()?.username }}</div>
+        <div><strong>Rol:</strong> {{ auth.userRole() }}</div>
+        <div><strong>Auth:</strong> {{ auth.authMethod() }}</div>
+        <div><strong>API Key:</strong> <code>{{ auth.apiKey() || 'N/A' }}</code></div>
+        <div><strong>Métodos permitidos:</strong></div>
+        <div class="auth-chips">
+          @for (at of auth.currentUser()?.role?.allowedAuthTypes || []; track at.code) {
+            <span class="auth-chip" [ngClass]="at.code.toLowerCase()">{{ at.code }}</span>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,97 @@
+<mat-tab-group animationDuration="200ms">
+  <!-- TAB: Resumen -->
+  <mat-tab label="Resumen">
+    <div class="card mt-2">
+      <div class="card-header"><h2>Configuración de Autenticación del Sistema</h2></div>
+
+      <div class="auth-grid">
+        @for (m of authMethods; track m.code) {
+          <div class="auth-box">
+            <mat-icon>{{ m.icon }}</mat-icon>
+            <div class="auth-box-title">{{ m.code }}</div>
+            <div class="auth-box-desc">{{ m.desc }}</div>
+          </div>
+        }
+      </div>
+
+      <h3 class="mt-2">Cómo funciona Auth-by-Role</h3>
+      <div class="text-sm text-secondary" style="line-height:1.8;">
+        <p>El sistema valida la autenticación en dos pasos:</p>
+        <p><strong>1.</strong> Los filtros de seguridad verifican las credenciales (BasicAuth → JWT → ApiKey → OAuth2 → Session)</p>
+        <p><strong>2.</strong> <code>AuthTypeValidationFilter</code> verifica que el método esté permitido para el rol según la tabla <code>role_auth_types</code></p>
+        <p class="mt-1">Ejemplo: Un <strong>AUDITOR</strong> que intente autenticarse con JWT será rechazado con 403, aunque las credenciales sean válidas.</p>
+      </div>
+    </div>
+  </mat-tab>
+
+  <!-- TAB: Probar Auth -->
+  <mat-tab label="Probar Autenticación">
+    <div class="card mt-2">
+      <div class="card-header"><h2>Probar Autenticación por Rol</h2></div>
+      <p class="text-sm text-secondary mb-2">Seleccione un usuario y un método de autenticación para verificar si tiene acceso.</p>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Usuario</label>
+          <select [(ngModel)]="testUser">
+            <option value="admin">admin (ADMIN)</option>
+            <option value="contador">contador (CONTADOR)</option>
+            <option value="usuario">usuario (USUARIO)</option>
+            <option value="auditor">auditor (AUDITOR)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Método</label>
+          <select [(ngModel)]="testMethod">
+            <option>JWT</option><option>BASIC</option><option>API_KEY</option><option>SESSION</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" (click)="testAuth()" [disabled]="testLoading()">
+        @if (testLoading()) { <mat-spinner diameter="18"></mat-spinner> } @else { <mat-icon>play_arrow</mat-icon> }
+        Probar
+      </button>
+
+      @if (testResult(); as result) {
+        <div class="test-result mt-2" [class.success]="result.ok" [class.error]="!result.ok">
+          <strong>{{ result.ok ? '✓ PERMITIDO' : '✗ DENEGADO (' + result.status + ')' }}</strong>
+          — {{ result.message }}
+        </div>
+      }
+    </div>
+  </mat-tab>
+
+  <!-- TAB: OAuth2 -->
+  <mat-tab label="OAuth2 Clients">
+    <div class="card mt-2">
+      <div class="card-header"><h2>Clientes OAuth2</h2></div>
+
+      <div class="info-box mb-2">
+        <p><strong>Cliente de prueba precargado:</strong></p>
+        <p>Client ID: <code>client_nomina_app_2024</code></p>
+        <p>Client Secret: <code>secret_nomina_2024_xyz</code></p>
+        <p>Scopes: <code>read write admin</code></p>
+      </div>
+
+      <h3 class="mb-2">Obtener Token OAuth2</h3>
+      <div class="form-row">
+        <div class="form-group"><label>Client ID</label><input [(ngModel)]="oauthClientId"></div>
+        <div class="form-group"><label>Client Secret</label><input [(ngModel)]="oauthClientSecret"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Username</label><input [(ngModel)]="oauthUsername"></div>
+        <div class="form-group"><label>Password</label><input [(ngModel)]="oauthPassword"></div>
+      </div>
+
+      <button class="btn btn-primary" (click)="getOAuth2Token()" [disabled]="oauthLoading()">
+        @if (oauthLoading()) { <mat-spinner diameter="18"></mat-spinner> } @else { <mat-icon>key</mat-icon> }
+        Obtener Token
+      </button>
+
+      @if (oauthResult()) {
+        <pre class="code-block mt-2">{{ oauthResult() }}</pre>
+      }
+    </div>
+  </mat-tab>
+</mat-tab-group>

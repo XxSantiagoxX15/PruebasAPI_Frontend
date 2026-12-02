@@ -1,0 +1,23 @@
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.system-info {
+  font-size: 13px;
+  line-height: 2;
+
+  code {
+    font-size: 11px;
+    background: var(--bg);
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+}
+
+.auth-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}

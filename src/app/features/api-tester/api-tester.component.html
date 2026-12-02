@@ -1,0 +1,106 @@
+<div class="page-header">
+  <div>
+    <h1>API Tester</h1>
+    <p class="subtitle">Prueba los endpoints de la API REST directamente</p>
+  </div>
+</div>
+
+<div class="tester-layout">
+  <!-- Request Panel -->
+  <div class="card request-panel">
+    <h3><mat-icon>send</mat-icon> Request</h3>
+
+    <div class="url-bar">
+      <select [ngModel]="method()" (ngModelChange)="method.set($event)">
+        @for (m of methods; track m) {
+          <option [value]="m">{{ m }}</option>
+        }
+      </select>
+      <input type="text" [ngModel]="url()" (ngModelChange)="url.set($event)"
+             placeholder="URL del endpoint">
+      <button class="btn btn-primary" (click)="send()" [disabled]="loading()">
+        @if (loading()) {
+          <mat-spinner diameter="16"></mat-spinner>
+        } @else {
+          Enviar
+        }
+      </button>
+    </div>
+
+    <!-- Quick endpoints -->
+    <div class="quick-section">
+      <label>Endpoints rápidos:</label>
+      <div class="quick-chips">
+        @for (ep of endpoints; track ep.url) {
+          <button class="chip" (click)="selectEndpoint(ep)">{{ ep.label }}</button>
+        }
+      </div>
+    </div>
+
+    <!-- Auth -->
+    <div class="auth-section">
+      <label>Autenticación:</label>
+      <div class="auth-row">
+        <select [ngModel]="authType()" (ngModelChange)="authType.set($event)">
+          <option value="none">Sin Auth</option>
+          <option value="bearer">Bearer Token (JWT)</option>
+          <option value="basic">Basic Auth (user:pass)</option>
+          <option value="apikey">API Key</option>
+        </select>
+        @if (authType() === 'bearer') {
+          <input type="text" placeholder="Token JWT..." [ngModel]="authValue()" (ngModelChange)="authValue.set($event)">
+        }
+        @if (authType() === 'basic') {
+          <input type="text" placeholder="usuario:contraseña" [ngModel]="authValue()" (ngModelChange)="authValue.set($event)">
+        }
+        @if (authType() === 'apikey') {
+          <input type="text" placeholder="API Key..." [ngModel]="apiKey()" (ngModelChange)="apiKey.set($event)">
+        }
+      </div>
+    </div>
+
+    <!-- Body -->
+    @if (method() !== 'GET') {
+      <div class="body-section">
+        <div class="body-header">
+          <label>Body:</label>
+          <div class="template-chips">
+            @for (tpl of bodyTemplates; track tpl.label) {
+              <button class="chip chip-sm" (click)="applyTemplate(tpl)">{{ tpl.label }}</button>
+            }
+          </div>
+        </div>
+        <textarea rows="8" [ngModel]="body()" (ngModelChange)="body.set($event)"
+                  placeholder='{"key": "value"}'></textarea>
+      </div>
+    }
+  </div>
+
+  <!-- Response Panel -->
+  <div class="card response-panel">
+    <h3><mat-icon>description</mat-icon> Response</h3>
+
+    @if (response(); as res) {
+      <div class="response-meta" [ngClass]="getStatusClass()">
+        <span class="res-status">{{ res.status }} {{ res.statusText }}</span>
+        <span class="res-time">{{ res.time }}ms</span>
+      </div>
+
+      @if (res.headers) {
+        <details class="headers-detail">
+          <summary>Headers</summary>
+          <pre class="code-block">{{ res.headers }}</pre>
+        </details>
+      }
+
+      <div class="response-body">
+        <pre class="code-block">{{ res.body }}</pre>
+      </div>
+    } @else {
+      <div class="empty-response">
+        <mat-icon>terminal</mat-icon>
+        <p>Envía una petición para ver la respuesta aquí</p>
+      </div>
+    }
+  </div>
+</div>

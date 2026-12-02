@@ -1,0 +1,39 @@
+<div class="card">
+  <div class="card-header">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <h2>Empleados</h2>
+      <select [ngModel]="selectedCompanyId()" (ngModelChange)="loadEmployees($event)"
+              style="padding:6px 10px;border:1px solid var(--border);border-radius:var(--radius);font-size:13px;">
+        @for (c of companies(); track c.id) {
+          <option [ngValue]="c.id">{{ c.name }}</option>
+        }
+      </select>
+    </div>
+    <button class="btn btn-primary btn-sm" (click)="openDialog()">
+      <mat-icon>person_add</mat-icon> Nuevo
+    </button>
+  </div>
+
+  @if (loading()) {
+    <div class="loading-container"><mat-spinner diameter="32"></mat-spinner></div>
+  } @else if (employees().length) {
+    <table class="data-table">
+      <thead><tr><th>Documento</th><th>Nombre</th><th>Cargo</th><th>Departamento</th><th>Salario</th><th>Estado</th></tr></thead>
+      <tbody>
+        @for (e of employees(); track e.id) {
+          <tr>
+            <td>{{ e.documentType }} {{ e.documentNumber }}</td>
+            <td>{{ e.firstName }} {{ e.lastName }}</td>
+            <td>{{ e.position || '-' }}</td>
+            <td>{{ e.department || '-' }}</td>
+            <td>{{ e.baseSalary | copCurrency }}</td>
+            <td><span class="status-badge" [class.status-active]="e.isActive" [class.status-inactive]="!e.isActive">
+              {{ e.isActive ? 'Activo' : 'Inactivo' }}</span></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  } @else {
+    <div class="empty-state"><mat-icon>people</mat-icon><h3>Sin empleados</h3></div>
+  }
+</div>
