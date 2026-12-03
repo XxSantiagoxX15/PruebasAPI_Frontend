@@ -1,5 +1,5 @@
 export const environment = {
   production: false,
-  apiUrl: 'http://localhost:8080',
+  apiUrl: 'https://pruebasapi-backend.onrender.com',
   appName: 'Sistema de Nómina'
 };

@@ -1,0 +1,1 @@
+import{ja as e}from"./chunk-XWIEDNHF.js";var o=(()=>{class r{transform(t){return t==null?"$0":"$"+Number(t).toLocaleString("es-CO",{minimumFractionDigits:0})}static{this.\u0275fac=function(i){return new(i||r)}}static{this.\u0275pipe=e({name:"copCurrency",type:r,pure:!0,standalone:!0})}}return r})();export{o as a};
