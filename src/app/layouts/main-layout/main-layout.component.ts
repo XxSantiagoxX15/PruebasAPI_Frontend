@@ -45,7 +45,7 @@ export class MainLayoutComponent {
   ];
 
   openSwagger(): void {
-    window.open('http://localhost:8080/swagger-ui/index.html', '_blank');
+    window.open('https://pruebasapi-backend.onrender.com/swagger-ui/index.html', '_blank');
   }
 
   logout(): void {
